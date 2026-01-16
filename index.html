@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberType | Galactic Speed</title>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+            --bg-dark: #0a0b1e;
+            --glass-bg: rgba(16, 18, 35, 0.9);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #05060f url('https://www.transparenttextures.com/patterns/stardust.png');
+            background-color: var(--bg-dark);
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* The UI Frame */
+        .main-container {
+            width: 85%;
+            max-width: 1000px;
+            background: var(--glass-bg);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 30px;
+            padding: 50px;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            background-image: linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Decorative Corners (from your visual) */
+        .main-container::before, .main-container::after {
+            content: "";
+            position: absolute;
+            width: 40px; height: 40px;
+            border: 4px solid var(--neon-blue);
+        }
+        .main-container::before { top: 20px; left: 20px; border-right: 0; border-bottom: 0; border-radius: 15px 0 0 0; }
+        .main-container::after { bottom: 20px; right: 20px; border-left: 0; border-top: 0; border-radius: 0 0 15px 0; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .controls { display: flex; gap: 15px; align-items: center; }
+
+        button, select {
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        button.active {
+            background: var(--neon-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        #timer-config { display: none; } /* Hidden in normal mode */
+
+        .stats-panel {
+            font-family: 'Courier New', monospace;
+            font-size: 1.4rem;
+            color: var(--neon-blue);
+        }
+
+        .text-display {
+            font-size: 2rem;
+            line-height: 1.5;
+            min-height: 200px;
+            color: #4a4d6d;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .char.correct { color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
+        .char.incorrect { color: var(--neon-red); text-decoration: underline; }
+        .char.current { border-bottom: 3px solid var(--neon-blue); }
+
+        #input-hidden { position: absolute; opacity: 0; }
+
+        .footer-tag {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            left: 0;
+            color: var(--neon-blue);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+    </style>
+</head>
+<body onclick="document.getElementById('input-hidden').focus()">
+
+    <div class="main-container">
+        <div class="header">
+            <div class="controls">
+                <button id="mode-normal" class="active" onclick="setMode('normal')">Normal</button>
+                <button id="mode-challenge" onclick="setMode('challenge')">Challenge</button>
+                
+                <select id="timer-config" onchange="resetGame()">
+                    <option value="15">15s</option>
+                    <option value="30">30s</option>
+                    <option value="60" selected>60s</option>
+                    <option value="120">120s</option>
+                </select>
+            </div>
+            <div class="stats-panel">
+                <span id="stat-label">Para:</span> <span id="stat-value">0/5</span>
+                <span style="margin-left:20px">WPM:</span> <span id="wpm">0</span>
+            </div>
+        </div>
+
+        <div class="text-display" id="display"></div>
+        <input type="text" id="input-hidden" autofocus autocomplete="off">
+
+        <div class="footer-tag">FAN MADE BY MIKO MEMPIN</div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const input = document.getElementById('input-hidden');
+        const statLabel = document.getElementById('stat-label');
+        const statValue = document.getElementById('stat-value');
+        const wpmVal = document.getElementById('wpm');
+        const timerConfig = document.getElementById('timer-config');
+
+        let mode = 'normal';
+        let timeLeft = 60;
+        let paragraphsDone = 0;
+        let charIndex = 0;
+        let isTyping = false;
+        let timerInterval;
+        let startTime;
+
+        const texts = [
+            "The quick brown fox jumps over the lazy dog.",
+            "System online. Neural link established. Preparing for data transfer.",
+            "The stars are the coordinates of our ancestors, burning in the void.",
+            "Cybernetic hearts beat in rhythm with the global network core.",
+            "Code is the poetry of reality. Every function is a law of nature."
+        ];
+
+        function setMode(m) {
+            mode = m;
+            document.getElementById('mode-normal').className = mode === 'normal' ? 'active' : '';
+            document.getElementById('mode-challenge').className = mode === 'challenge' ? 'active' : '';
+            timerConfig.style.display = mode === 'challenge' ? 'inline-block' : 'none';
+            resetGame();
+        }
+
+        function resetGame() {
+            clearInterval(timerInterval);
+            isTyping = false;
+            charIndex = 0;
+            paragraphsDone = 0;
+            input.value = "";
+            wpmVal.innerText = "0";
+            
+            if(mode === 'normal') {
+                statLabel.innerText = "Para:";
+                statValue.innerText = "0/5";
+            } else {
+                timeLeft = parseInt(timerConfig.value);
+                statLabel.innerText = "Time:";
+                statValue.innerText = timeLeft + "s";
+            }
+            renderText();
+        }
+
+        function renderText() {
+            const rand = texts[Math.floor(Math.random() * texts.length)];
+            display.innerHTML = rand.split('').map(char => `<span class="char">${char}</span>`).join('');
+            display.querySelectorAll('.char')[0].classList.add('current');
+        }
+
+        input.addEventListener('input', () => {
+            const chars = display.querySelectorAll('.char');
+            const typed = input.value.split('');
+
+            if(!isTyping) {
+                isTyping = true;
+                startTime = Date.now();
+                if(mode === 'challenge') startCountdown();
+            }
+
+            charIndex = typed.length;
+
+            chars.forEach((span, index) => {
+                span.classList.remove('current', 'correct', 'incorrect');
+                if (index < charIndex) {
+                    if (typed[index] === span.innerText) {
+                        span.classList.add('correct');
+                    } else {
+                        span.classList.add('incorrect');
+                    }
+                }
+            });
+
+            if (chars[charIndex]) chars[charIndex].classList.add('current');
+
+            // WPM calculation
+            let elapsed = (Date.now() - startTime) / 60000;
+            let wpm = Math.round((charIndex / 5) / elapsed);
+            wpmVal.innerText = wpm > 0 ? wpm : 0;
+
+            // Finish Paragraph
+            if (charIndex === chars.length) {
+                if (mode === 'normal') {
+                    paragraphsDone++;
+                    statValue.innerText = `${paragraphsDone}/5`;
+                    if (paragraphsDone === 5) {
+                        alert(`Finished! Final WPM: ${wpmVal.innerText}`);
+                        resetGame();
+                    } else {
+                        nextPara();
+                    }
+                } else {
+                    nextPara();
+                }
+            }
+        });
+
+        function nextPara() {
+            input.value = "";
+            charIndex = 0;
+            renderText();
+        }
+
+        function startCountdown() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                statValue.innerText = timeLeft + "s";
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert(`Challenge Over! WPM: ${wpmVal.innerText}`);
+                    resetGame();
+                }
+            }, 1000);
+        }
+
+        window.onload = resetGame;
+    </script>
+</body>
+</html>
