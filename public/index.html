@@ -1,43 +1,297 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>Try Project</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-    .container {
-      text-align: center;
-      padding: 2rem;
-    }
-    h1 {
-      font-size: 3rem;
-      margin-bottom: 1rem;
-    }
-    p {
-      font-size: 1.25rem;
-      opacity: 0.9;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Master: Arcade Elite</title>
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-green: #39ff14;
+            --neon-red: #ff3131;
+            --gold: #ffd700;
+            --bg-dark: #0a0b1e;
+            --gold-gradient: linear-gradient(#fceabb, #f1d35a, #f1d35a, #f8e08d);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background: #05060f radial-gradient(circle, #1a1c3a 0%, #05060f 100%);
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+            color: white; display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden;
+        }
+
+        /* --- GLOBAL NOTIFICATION (10 Seconds) --- */
+        #sys-alert { 
+            position: fixed; top: -120px; left: 0; width: 100%; 
+            background: var(--gold); color: black; padding: 20px; 
+            text-align: center; font-weight: 900; transition: 0.5s; 
+            z-index: 10000; box-shadow: 0 5px 25px rgba(255,215,0,0.5); 
+            font-size: 1.3rem; border-bottom: 3px solid #000;
+        }
+        #sys-alert.active { top: 0; }
+
+        /* --- PANIC EFFECTS --- */
+        .panic-bg { background: radial-gradient(circle, #400 0%, #05060f 100%) !important; animation: flash 0.5s infinite; }
+        .shake { animation: shake 0.2s infinite; }
+        @keyframes flash { 50% { opacity: 0.8; } }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            20% { transform: translate(-2px, 0px); }
+            40% { transform: translate(2px, 1px); }
+            100% { transform: translate(0px, 0px); }
+        }
+
+        /* --- LOGO --- */
+        .logo-box { position: relative; margin-bottom: 30px; text-align: center; }
+        .red-arch {
+            background: #d32f2f; color: white; padding: 4px 20px;
+            border-radius: 10px; font-size: 1.1rem; font-weight: bold;
+            border: 3px solid #000; position: absolute;
+            top: -15px; left: 50%; transform: translateX(-50%); z-index: 2;
+            white-space: nowrap; box-shadow: 0 4px #800000;
+        }
+        .gold-plate {
+            background: var(--gold-gradient); padding: 15px 40px;
+            border: 5px solid #1a237e; border-radius: 12px;
+            box-shadow: 0 0 20px var(--neon-blue); outline: 3px solid var(--neon-blue);
+        }
+        .logo-main { color: #1a237e; font-size: 3rem; margin: 0; text-transform: uppercase; }
+
+        /* --- SCREENS --- */
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 600px; }
+        .active { display: flex; }
+        .box { background: rgba(16, 18, 35, 0.95); padding: 30px; border-radius: 20px; border: 2px solid var(--neon-blue); width: 100%; }
+
+        /* --- BUTTONS & INPUTS --- */
+        input { width: 80%; padding: 12px; margin: 10px 0; background: #000; border: 2px solid var(--neon-blue); color: white; text-align: center; border-radius: 8px; }
+        .btn {
+            width: 260px; padding: 12px; margin: 6px; border-radius: 12px;
+            font-size: 1.3rem; font-weight: bold; cursor: pointer;
+            text-transform: uppercase; border: 3px solid var(--neon-blue);
+            color: white; text-shadow: 2px 2px #000; transition: 0.2s;
+        }
+        .btn-green { background: #4caf50; box-shadow: 0 4px #2e7d32; }
+        .btn-blue { background: #3f51b5; box-shadow: 0 4px #1a237e; }
+        .btn-red { background: #b71c1c; box-shadow: 0 4px #7f0000; }
+        .btn-gold { background: #f9a825; border-color: #fff176; color: #1a237e; text-shadow: none; width: 100%; }
+
+        /* --- GAMEPLAY --- */
+        #display { font-size: 2rem; line-height: 1.4; color: #555; text-align: left; min-height: 120px; background: #000; padding: 20px; border-radius: 15px; margin: 15px 0; }
+        .char.correct { color: var(--neon-green); }
+        .char.incorrect { color: var(--neon-red); background: rgba(255,0,0,0.2); }
+        .char.current { border-left: 3px solid var(--neon-blue); animation: blink 0.8s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .owner-glow { color: var(--gold) !important; text-shadow: 0 0 15px var(--gold); }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <h1>Welcome to Try Project</h1>
-    <p>Your project is ready for development!</p>
-  </div>
+<body onclick="focusInput()">
+
+    <div id="sys-alert">⚠️ SYSTEM BROADCAST</div>
+
+    <div id="scr-login" class="screen active">
+        <div class="logo-box">
+            <div class="red-arch">USER LOGIN</div>
+            <div class="gold-plate"><h1 class="logo-main">Typing Master</h1></div>
+        </div>
+        <div class="box">
+            <input type="text" id="login-u" placeholder="USERNAME">
+            <input type="password" id="login-p" placeholder="PASSWORD">
+            <button class="btn btn-blue" style="width:100%" onclick="handleLogin()">LOGIN</button>
+            <p onclick="nav('scr-login','scr-reg')" style="cursor:pointer; font-size: 0.8rem;">NEW? CREATE ACCOUNT</p>
+        </div>
+    </div>
+
+    <div id="scr-reg" class="screen">
+        <div class="logo-box">
+            <div class="red-arch">REGISTRATION</div>
+            <div class="gold-plate"><h1 class="logo-main">Typing Master</h1></div>
+        </div>
+        <div class="box">
+            <input type="text" id="reg-u" placeholder="NEW USERNAME">
+            <input type="password" id="reg-p" placeholder="NEW PASSWORD">
+            <button class="btn btn-green" style="width:100%" onclick="handleRegister()">SIGN UP</button>
+            <button class="btn" style="background:none; border:none" onclick="nav('scr-reg','scr-login')">BACK</button>
+        </div>
+    </div>
+
+    <div id="scr-modes" class="screen">
+        <h2 id="user-greet">WELCOME</h2>
+        <div class="box">
+            <button class="btn btn-green" onclick="initGame('normal')">NORMAL</button>
+            <button class="btn btn-blue" onclick="initGame('challenge')">CHALLENGE (60s)</button>
+            <button class="btn btn-red" onclick="initGame('pro')">PRO (NO BACKSPACE)</button>
+            <button class="btn btn-gold" onclick="initGame('expert')">EXPERT (SURVIVAL)</button>
+
+            <div id="admin-panel" style="display:none; border-top: 2px solid var(--gold); margin-top: 20px; padding-top: 10px;">
+                <p style="color:var(--gold)">👑 OWNER PANEL</p>
+                <input type="text" id="msg-input" placeholder="Broadcast to everyone...">
+                <button class="btn btn-gold" onclick="sendBroadcast()">SEND GLOBAL ALERT</button>
+            </div>
+        </div>
+        <button class="btn" style="background:none; font-size: 1rem;" onclick="location.reload()">LOGOUT</button>
+    </div>
+
+    <div id="scr-game" class="screen" style="max-width: 900px;">
+        <div style="width:100%; display:flex; justify-content:space-between; color:var(--neon-blue); font-weight:bold; margin-bottom: 10px;">
+            <span id="player-tag">PLAYER</span>
+            <span id="lives-box" style="color:var(--neon-red)"></span>
+            <span>TIME: <span id="clock">0</span>s | WPM: <span id="live-wpm">0</span></span>
+        </div>
+        <div id="display"></div>
+        <input type="text" id="typist" style="position:fixed; opacity:0" autocomplete="off">
+
+        <div id="results" style="display:none; text-align: center;">
+            <h1 id="res-wpm" style="font-size: 5rem; color: var(--neon-green); margin:0;">0</h1>
+            <p>WORDS PER MINUTE</p>
+            <button class="btn btn-green" onclick="nav('scr-game','scr-modes')">BACK TO MENU</button>
+        </div>
+    </div>
+
+    <script>
+        let user = "";
+        let isAdmin = false;
+        let mode = 'normal';
+        let timer = 0, lives = 3, interval, active = false, start;
+        let targetText = "";
+
+        const sentences = {
+            normal: ["Professionalism requires meticulous attention to every single detail."],
+            challenge: ["Synchronized development cycles optimize productivity globally."],
+            pro: ["Complexity is the enemy of execution in modern software development."],
+            expert: ["The quintessential experience of learning is profound and eternal."]
+        };
+
+        function nav(f, t) {
+            document.getElementById(f).classList.remove('active');
+            document.getElementById(t).classList.add('active');
+        }
+
+        function focusInput() { document.getElementById('typist').focus(); }
+
+        // --- AUTH ---
+        function handleLogin() {
+            const u = document.getElementById('login-u').value.trim();
+            const p = document.getElementById('login-p').value;
+            if(u === "Owner" && p === "cutenaadmin") return loginSuccess(u, true);
+
+            let db = JSON.parse(localStorage.getItem('arc_db') || "[]");
+            if(db.find(x => x.u === u && x.p === p)) loginSuccess(u, false);
+            else alert("Invalid Account");
+        }
+
+        function handleRegister() {
+            const u = document.getElementById('reg-u').value.trim();
+            const p = document.getElementById('reg-p').value;
+            if(!u || !p) return;
+            let db = JSON.parse(localStorage.getItem('arc_db') || "[]");
+            db.push({u: u, p: p});
+            localStorage.setItem('arc_db', JSON.stringify(db));
+            alert("Registered!"); nav('scr-reg', 'scr-login');
+        }
+
+        function loginSuccess(u, admin) {
+            user = u; isAdmin = admin;
+            document.getElementById('user-greet').innerText = "SYSTEM ACCESS: " + u;
+            if(admin) {
+                document.getElementById('user-greet').classList.add('owner-glow');
+                document.getElementById('admin-panel').style.display = 'block';
+            }
+            nav('scr-login', 'scr-modes');
+        }
+
+        // --- GAME LOGIC ---
+        function initGame(m) {
+            mode = m;
+            active = false;
+            clearInterval(interval);
+            document.body.classList.remove('panic-bg');
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('display').style.display = 'block';
+
+            lives = 3;
+            timer = (m === 'challenge') ? 60 : (m === 'expert' ? 20 : 0);
+            document.getElementById('clock').innerText = timer;
+            document.getElementById('lives-box').innerText = (m === 'expert') ? "❤️❤️❤️" : "";
+            document.getElementById('player-tag').innerText = user;
+
+            let pool = sentences[m] || sentences.normal;
+            targetText = pool[Math.floor(Math.random()*pool.length)];
+
+            document.getElementById('display').innerHTML = targetText.split('').map(c => `<span class="char">${c}</span>`).join('');
+            document.getElementById('display').children[0].classList.add('current');
+
+            document.getElementById('typist').value = "";
+            nav('scr-modes', 'scr-game');
+            focusInput();
+        }
+
+        // PRO/EXPERT RULE: NO BACKSPACE
+        document.getElementById('typist').addEventListener('keydown', e => {
+            if((mode === 'pro' || mode === 'expert') && e.key === 'Backspace') e.preventDefault();
+        });
+
+        document.getElementById('typist').addEventListener('input', e => {
+            if(!active) { active = true; start = Date.now(); interval = setInterval(tick, 1000); }
+
+            let typed = e.target.value;
+            let chars = document.querySelectorAll('.char');
+
+            chars.forEach((span, i) => {
+                span.className = 'char';
+                if(i < typed.length) {
+                    if(typed[i] === span.innerText) span.classList.add('correct');
+                    else {
+                        span.classList.add('incorrect');
+                        // EXPERT RULE: LOSE LIFE ON ERROR
+                        if(mode === 'expert' && i === typed.length - 1) {
+                            lives--;
+                            document.getElementById('lives-box').innerText = "❤️".repeat(lives);
+                            if(lives <= 0) finish();
+                        }
+                    }
+                }
+                if(i === typed.length) span.classList.add('current');
+            });
+
+            let wpm = Math.round((typed.length/5) / ((Date.now()-start)/60000)) || 0;
+            document.getElementById('live-wpm').innerText = wpm;
+
+            if(typed.length >= targetText.length) finish();
+        });
+
+        function tick() {
+            if(mode === 'normal' || mode === 'pro') timer++;
+            else {
+                timer--;
+                if(timer <= 5 && mode === 'expert') {
+                    document.body.classList.add('panic-bg');
+                    document.getElementById('scr-game').classList.add('shake');
+                }
+                if(timer <= 0) finish();
+            }
+            document.getElementById('clock').innerText = timer;
+        }
+
+        function finish() {
+            clearInterval(interval);
+            document.body.classList.remove('panic-bg');
+            document.getElementById('scr-game').classList.remove('shake');
+            document.getElementById('display').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('res-wpm').innerText = document.getElementById('live-wpm').innerText;
+        }
+
+        function sendBroadcast() {
+            let m = document.getElementById('msg-input').value;
+            let bar = document.getElementById('sys-alert');
+            bar.innerText = "📢 OWNER: " + m;
+            bar.classList.add('active');
+            setTimeout(() => bar.classList.remove('active'), 10000); // 10 Seconds
+            document.getElementById('msg-input').value = "";
+        }
+    </script>
 </body>
 </html>

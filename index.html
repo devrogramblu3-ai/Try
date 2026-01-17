@@ -3,267 +3,301 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberType | Galactic Speed</title>
+    <title>Typing Master</title>
     <style>
         :root {
             --neon-blue: #00f2ff;
             --neon-green: #39ff14;
             --neon-red: #ff3131;
             --bg-dark: #0a0b1e;
-            --glass-bg: rgba(16, 18, 35, 0.9);
+            --gold-gradient: linear-gradient(#fceabb, #f1d35a, #f1d35a, #f8e08d);
         }
 
         body {
-            margin: 0;
-            padding: 0;
-            background: #05060f url('https://www.transparenttextures.com/patterns/stardust.png');
-            background-color: var(--bg-dark);
-            font-family: 'Segoe UI', sans-serif;
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
+            margin: 0; padding: 0;
+            background: #05060f radial-gradient(circle, #1a1c3a 0%, #05060f 100%);
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+            color: white; display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden; transition: background 0.3s;
         }
 
-        /* The UI Frame */
-        .main-container {
-            width: 85%;
-            max-width: 1000px;
-            background: var(--glass-bg);
-            border: 1px solid rgba(0, 242, 255, 0.3);
-            border-radius: 30px;
-            padding: 50px;
-            position: relative;
-            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-            background-image: linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
-            background-size: 30px 30px;
+        /* --- PANIC & HEART EFFECTS --- */
+        .panic-bg { background: radial-gradient(circle, #400 0%, #05060f 100%) !important; animation: flash 0.5s infinite; }
+        .shake { animation: shake 0.2s infinite; }
+        .heart-container { color: var(--neon-red); font-size: 1.5rem; letter-spacing: 5px; transition: 0.3s; }
+        .life-lost { animation: heart-pulse 0.4s; color: white; }
+
+        @keyframes flash { 50% { opacity: 0.8; } }
+        @keyframes heart-pulse { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            20% { transform: translate(-2px, 0px); }
+            40% { transform: translate(2px, 1px); }
+            100% { transform: translate(0px, 0px); }
         }
 
-        /* Decorative Corners (from your visual) */
-        .main-container::before, .main-container::after {
-            content: "";
-            position: absolute;
-            width: 40px; height: 40px;
-            border: 4px solid var(--neon-blue);
+        /* --- LOGO --- */
+        .logo-box { position: relative; margin-bottom: 40px; text-align: center; margin-top: -80px; }
+        .red-arch {
+            background: #d32f2f; color: white; padding: 4px 20px;
+            border-radius: 10px; font-size: 1.1rem; font-weight: bold;
+            border: 3px solid #000; position: absolute;
+            top: -15px; left: 50%; transform: translateX(-50%); z-index: 2;
+            white-space: nowrap; box-shadow: 0 4px #800000;
         }
-        .main-container::before { top: 20px; left: 20px; border-right: 0; border-bottom: 0; border-radius: 15px 0 0 0; }
-        .main-container::after { bottom: 20px; right: 20px; border-left: 0; border-top: 0; border-radius: 0 0 15px 0; }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 40px;
+        .gold-plate {
+            background: var(--gold-gradient); padding: 15px 40px;
+            border: 5px solid #1a237e; border-radius: 12px;
+            box-shadow: 0 0 20px var(--neon-blue); outline: 3px solid var(--neon-blue);
         }
+        .logo-main { color: #1a237e; font-size: 3.2rem; margin: 0; letter-spacing: -2px; text-transform: uppercase; }
 
-        .controls { display: flex; gap: 15px; align-items: center; }
-
-        button, select {
-            background: rgba(0, 242, 255, 0.1);
-            border: 1px solid var(--neon-blue);
-            color: var(--neon-blue);
-            padding: 8px 15px;
-            cursor: pointer;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            text-transform: uppercase;
+        /* --- BUTTONS --- */
+        .btn {
+            width: 260px; padding: 12px; margin: 6px; border-radius: 12px;
+            font-size: 1.5rem; font-weight: bold; cursor: pointer;
+            text-transform: uppercase; border: 3px solid var(--neon-blue);
+            color: white; text-shadow: 2px 2px #000; transition: 0.2s;
         }
+        .btn-green { background: #4caf50; box-shadow: 0 4px #2e7d32; }
+        .btn-blue { background: #3f51b5; box-shadow: 0 4px #1a237e; }
+        .btn-red { background: #b71c1c; box-shadow: 0 4px #7f0000; border-color: #ff5252; }
+        .btn-gold { background: #f9a825; box-shadow: 0 4px #f57f17; border-color: #fff176; color: #1a237e; text-shadow: none; }
 
-        button.active {
-            background: var(--neon-blue);
-            color: var(--bg-dark);
-            box-shadow: 0 0 10px var(--neon-blue);
+        .nav-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid var(--neon-blue);
+            color: var(--neon-blue); padding: 6px 12px; border-radius: 5px;
+            cursor: pointer; font-size: 0.85rem; margin: 5px;
         }
 
-        #timer-config { display: none; } /* Hidden in normal mode */
-
-        .stats-panel {
-            font-family: 'Courier New', monospace;
-            font-size: 1.4rem;
-            color: var(--neon-blue);
+        /* --- GAME INTERFACE --- */
+        #game-interface {
+            width: 90%; max-width: 900px; padding: 50px;
+            background: rgba(16, 18, 35, 0.98); position: relative;
+            border-radius: 25px; border: 1px solid rgba(0, 242, 255, 0.2);
         }
+        .bracket { position: absolute; width: 30px; height: 30px; border: 3px solid var(--neon-blue); }
+        .tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+        .br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
 
-        .text-display {
-            font-size: 2rem;
-            line-height: 1.5;
-            min-height: 200px;
-            color: #4a4d6d;
-            position: relative;
-            word-wrap: break-word;
+        .text-area { font-size: 2.1rem; line-height: 1.4; color: #444; text-align: left; min-height: 150px; }
+        .char.correct { color: var(--neon-green); }
+        .char.incorrect { color: var(--neon-red); background: rgba(255,0,0,0.2); }
+        .char.current { border-left: 3px solid var(--neon-blue); animation: blink 0.8s infinite; }
+
+        .screen { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .active { display: flex; }
+
+        #results-overlay, #review-overlay {
+            position: absolute; inset: 0; background: var(--bg-dark);
+            display: none; flex-direction: column; justify-content: center;
+            align-items: center; border-radius: 25px; z-index: 50;
         }
+        .stat-big { font-size: 5rem; color: var(--neon-green); font-family: monospace; }
+        .review-scroll { width: 85%; height: 250px; overflow-y: auto; background: #000; padding: 20px; border-radius: 10px; text-align: left; font-size: 1.4rem; line-height: 1.6; margin: 20px 0; }
+        .rev-grey { color: #555; }
+        .rev-correct { color: var(--neon-green); }
+        .rev-wrong { color: var(--neon-red); text-decoration: underline; }
 
-        .char.correct { color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
-        .char.incorrect { color: var(--neon-red); text-decoration: underline; }
-        .char.current { border-bottom: 3px solid var(--neon-blue); }
-
-        #input-hidden { position: absolute; opacity: 0; }
-
-        .footer-tag {
-            position: absolute;
-            bottom: -40px;
-            width: 100%;
-            text-align: center;
-            left: 0;
-            color: var(--neon-blue);
-            font-size: 0.9rem;
-            letter-spacing: 2px;
-            text-shadow: 0 0 5px var(--neon-blue);
-        }
+        @keyframes blink { 50% { opacity: 0; } }
     </style>
 </head>
-<body onclick="document.getElementById('input-hidden').focus()">
+<body onclick="focusInput()">
 
-    <div class="main-container">
-        <div class="header">
-            <div class="controls">
-                <button id="mode-normal" class="active" onclick="setMode('normal')">Normal</button>
-                <button id="mode-challenge" onclick="setMode('challenge')">Challenge</button>
-                
-                <select id="timer-config" onchange="resetGame()">
-                    <option value="15">15s</option>
-                    <option value="30">30s</option>
-                    <option value="60" selected>60s</option>
-                    <option value="120">120s</option>
-                </select>
-            </div>
-            <div class="stats-panel">
-                <span id="stat-label">Para:</span> <span id="stat-value">0/5</span>
-                <span style="margin-left:20px">WPM:</span> <span id="wpm">0</span>
-            </div>
+    <div id="scr-start" class="screen active">
+        <div class="logo-box">
+            <div class="red-arch">ARCADE TYPING</div>
+            <div class="gold-plate"><h1 class="logo-main">Typing Master</h1></div>
         </div>
+        <button class="btn btn-green" onclick="nav('scr-start', 'scr-modes')">PLAY</button>
+    </div>
 
-        <div class="text-display" id="display"></div>
-        <input type="text" id="input-hidden" autofocus autocomplete="off">
+    <div id="scr-modes" class="screen">
+        <div style="position: absolute; top: 20px; left: 20px;"><button class="nav-btn" onclick="nav('scr-modes', 'scr-start')">⬅ BACK</button></div>
+        <div class="logo-box"><div class="red-arch">CHOOSE MODE</div><div class="gold-plate"><h1 class="logo-main" style="font-size:2rem">Typing Master</h1></div></div>
+        <button class="btn btn-green" onclick="initGame('normal')">NORMAL</button>
+        <button class="btn btn-blue" onclick="nav('scr-modes', 'scr-timer')">CHALLENGE</button>
+        <button class="btn btn-red" onclick="nav('scr-modes', 'scr-timer', 'pro')">PRO (LOCKED)</button>
+        <button class="btn btn-gold" onclick="initGame('expert', 20)">EXPERT (SURVIVAL)</button>
+    </div>
 
-        <div class="footer-tag">FAN MADE BY MIKO MEMPIN</div>
+    <div id="scr-timer" class="screen">
+        <div style="position: absolute; top: 20px; left: 20px;"><button class="nav-btn" onclick="nav('scr-timer', 'scr-modes')">⬅ BACK</button></div>
+        <div class="logo-box"><div class="red-arch" id="timer-mode-tag">TIMER</div><div class="gold-plate"><h1 class="logo-main" style="font-size:1.8rem">Limit: 60s</h1></div></div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-blue" style="width:90px; font-size:1rem" onclick="initTimerGame(15)">15s</button>
+            <button class="btn btn-blue" style="width:90px; font-size:1rem" onclick="initTimerGame(30)">30s</button>
+            <button class="btn btn-blue" style="width:90px; font-size:1rem" onclick="initTimerGame(60)">60s</button>
+        </div>
+    </div>
+
+    <div id="scr-game" class="screen">
+        <div id="game-interface">
+            <div class="bracket tl"></div><div class="bracket br"></div>
+            <div style="position: absolute; top: -45px; left: 0; display: flex; gap: 10px;">
+                <button class="nav-btn" onclick="location.reload()">🏠 HOME</button>
+                <button class="nav-btn" id="return-btn">🔄 RESTART</button>
+            </div>
+
+            <div id="results-overlay">
+                <div style="display:flex; gap:40px;">
+                    <div style="text-align:center"><small>WPM</small><div id="res-wpm" class="stat-big">0</div></div>
+                    <div style="text-align:center"><small>ACC</small><div id="res-acc" class="stat-big" style="color:white">0%</div></div>
+                </div>
+                <div id="fail-msg" style="color:var(--neon-red); font-weight:bold; margin-bottom:10px;">MISSION FAILED!</div>
+                <button class="btn btn-blue" style="width:150px; font-size:1.2rem" onclick="showReview()">REVIEW</button>
+                <button class="btn btn-green" style="width:150px; font-size:1.2rem" onclick="location.reload()">HOME</button>
+            </div>
+
+            <div id="review-overlay">
+                <h2 style="color:var(--neon-blue)">REVIEW</h2>
+                <div id="review-text" class="review-scroll"></div>
+                <button class="btn btn-blue" onclick="closeReview()">BACK</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; color:var(--neon-blue); font-weight:bold;">
+                <div id="game-info">MODE: NORMAL</div>
+                <div id="lives-box" class="heart-container" style="display:none">❤️❤️❤️</div>
+                <div>TIME: <span id="clock">0</span>s | WPM: <span id="live-wpm">0</span></div>
+            </div>
+
+            <div id="display" class="text-area"></div>
+            <input type="text" id="typist" style="position:absolute; opacity:0" autocomplete="off">
+        </div>
     </div>
 
     <script>
-        const display = document.getElementById('display');
-        const input = document.getElementById('input-hidden');
-        const statLabel = document.getElementById('stat-label');
-        const statValue = document.getElementById('stat-value');
-        const wpmVal = document.getElementById('wpm');
-        const timerConfig = document.getElementById('timer-config');
+        const langData = {
+            en: ["Professionalism requires meticulous attention to every single detail.", "Synchronized development cycles optimize productivity globally.", "The quintessential experience of learning is profound."],
+            ph: ["Nakakapagpabagabag ang mga pasikut-sikot na kaganapan sa kapaligiran.", "Pinakanakakapagngitngit ang mga maling impormasyong kumakalat.", "Ang kapangyarihan ng pagkakaisa ay nakikita sa ating bayanihan."],
+            num: ["9901 2283 4456 7712 0093", "2026-01-17-02-15-55-99", "3.1415926535 8979323846"]
+        };
 
-        let mode = 'normal';
-        let timeLeft = 60;
-        let paragraphsDone = 0;
-        let charIndex = 0;
-        let isTyping = false;
-        let timerInterval;
-        let startTime;
+        let mode='normal', timer=0, originalTime=0, active=false, interval, start, totalKeys=0, errors=0, fullHistory=[], lastTypedLen=0, lives=3;
+        let pendingMode = ''; 
 
-        const texts = [
-            "The quick brown fox jumps over the lazy dog.",
-            "System online. Neural link established. Preparing for data transfer.",
-            "The stars are the coordinates of our ancestors, burning in the void.",
-            "Cybernetic hearts beat in rhythm with the global network core.",
-            "Code is the poetry of reality. Every function is a law of nature."
-        ];
+        function nav(f, t, mType='') { 
+            document.getElementById(f).classList.remove('active'); 
+            document.getElementById(t).classList.add('active'); 
+            if(mType) { pendingMode = mType; document.getElementById('timer-mode-tag').innerText = "PRO MODE"; }
+            else { document.getElementById('timer-mode-tag').innerText = "TIMER"; }
+        }
+        function focusInput() { document.getElementById('typist').focus(); }
+        function initTimerGame(s) { initGame(pendingMode || 'challenge', s); }
 
-        function setMode(m) {
-            mode = m;
-            document.getElementById('mode-normal').className = mode === 'normal' ? 'active' : '';
-            document.getElementById('mode-challenge').className = mode === 'challenge' ? 'active' : '';
-            timerConfig.style.display = mode === 'challenge' ? 'inline-block' : 'none';
-            resetGame();
+        function initGame(m, s=0) {
+            clearInterval(interval);
+            document.body.classList.remove('panic-bg');
+            document.getElementById('game-interface').classList.remove('shake');
+            document.getElementById('fail-msg').style.display = 'none';
+            mode=m; timer=s; originalTime=s; active=false; totalKeys=0; errors=0; fullHistory=[]; lastTypedLen=0; lives=3;
+
+            document.getElementById('lives-box').style.display = (m === 'expert') ? 'block' : 'none';
+            document.getElementById('lives-box').innerText = "❤️❤️❤️";
+            document.getElementById('game-info').innerText = `MODE: ${m.toUpperCase()}`;
+            document.getElementById('return-btn').onclick = () => initGame(m, s);
+
+            loadText(); nav(document.querySelector('.screen.active').id, 'scr-game');
         }
 
-        function resetGame() {
-            clearInterval(timerInterval);
-            isTyping = false;
-            charIndex = 0;
-            paragraphsDone = 0;
-            input.value = "";
-            wpmVal.innerText = "0";
-            
-            if(mode === 'normal') {
-                statLabel.innerText = "Para:";
-                statValue.innerText = "0/5";
-            } else {
-                timeLeft = parseInt(timerConfig.value);
-                statLabel.innerText = "Time:";
-                statValue.innerText = timeLeft + "s";
+        function loadText() {
+            let pool = langData.en;
+            if(mode === 'expert') {
+                const keys = Object.keys(langData);
+                pool = langData[keys[Math.floor(Math.random()*keys.length)]];
+                timer = 20; 
+                document.getElementById('clock').innerText = timer;
+                document.body.classList.remove('panic-bg');
+                document.getElementById('game-interface').classList.remove('shake');
             }
-            renderText();
+            const t = pool[Math.floor(Math.random()*pool.length)];
+            const display = document.getElementById('display');
+            display.innerHTML = t.split('').map(c => `<span class="char">${c}</span>`).join('');
+            display.children[0].classList.add('current');
+            document.getElementById('typist').value = "";
+            lastTypedLen = 0;
+            t.split('').forEach(c => fullHistory.push({char: c, status: 'grey'}));
         }
 
-        function renderText() {
-            const rand = texts[Math.floor(Math.random() * texts.length)];
-            display.innerHTML = rand.split('').map(char => `<span class="char">${char}</span>`).join('');
-            display.querySelectorAll('.char')[0].classList.add('current');
-        }
+        document.getElementById('typist').addEventListener('keydown', (e) => {
+            if((mode === 'pro' || mode === 'expert') && (e.key === 'Backspace' || e.key === 'Delete')) e.preventDefault();
+        });
 
-        input.addEventListener('input', () => {
-            const chars = display.querySelectorAll('.char');
-            const typed = input.value.split('');
-
-            if(!isTyping) {
-                isTyping = true;
-                startTime = Date.now();
-                if(mode === 'challenge') startCountdown();
+        document.getElementById('typist').addEventListener('input', (e) => {
+            const typed = e.target.value;
+            if((mode === 'pro' || mode === 'expert') && typed.length < lastTypedLen) {
+                e.target.value = e.target.getAttribute('last-good-value');
+                return;
             }
+            e.target.setAttribute('last-good-value', typed);
+            lastTypedLen = typed.length;
 
-            charIndex = typed.length;
+            if(!active) { active=true; start=Date.now(); interval=setInterval(tick, 1000); }
+            const chars = document.getElementById('display').children;
+            const cur = typed.length - 1;
 
-            chars.forEach((span, index) => {
-                span.classList.remove('current', 'correct', 'incorrect');
-                if (index < charIndex) {
-                    if (typed[index] === span.innerText) {
-                        span.classList.add('correct');
-                    } else {
-                        span.classList.add('incorrect');
+            if(e.inputType !== 'deleteContentBackward' && cur >= 0) {
+                totalKeys++;
+                let hIdx = fullHistory.length - chars.length + cur;
+                if(typed[cur] !== chars[cur].innerText) { 
+                    errors++; 
+                    fullHistory[hIdx].status = 'wrong'; 
+                    if(mode === 'expert') {
+                        lives--;
+                        const lb = document.getElementById('lives-box');
+                        lb.classList.add('life-lost');
+                        setTimeout(() => lb.classList.remove('life-lost'), 400);
+                        lb.innerText = "❤️".repeat(lives);
+                        if(lives <= 0) { 
+                            document.getElementById('fail-msg').style.display = 'block';
+                            finish(); 
+                        }
                     }
                 }
-            });
+                else { fullHistory[hIdx].status = 'correct'; }
+            }
 
-            if (chars[charIndex]) chars[charIndex].classList.add('current');
+            for(let j=0; j<chars.length; j++) {
+                chars[j].className = 'char';
+                if(j < typed.length) chars[j].classList.add(typed[j]===chars[j].innerText?'correct':'incorrect');
+                if(j === typed.length) chars[j].classList.add('current');
+            }
 
-            // WPM calculation
-            let elapsed = (Date.now() - startTime) / 60000;
-            let wpm = Math.round((charIndex / 5) / elapsed);
-            wpmVal.innerText = wpm > 0 ? wpm : 0;
+            let elapsed = (Date.now() - start) / 60000;
+            document.getElementById('live-wpm').innerText = Math.round((totalKeys/5)/elapsed) || 0;
 
-            // Finish Paragraph
-            if (charIndex === chars.length) {
-                if (mode === 'normal') {
-                    paragraphsDone++;
-                    statValue.innerText = `${paragraphsDone}/5`;
-                    if (paragraphsDone === 5) {
-                        alert(`Finished! Final WPM: ${wpmVal.innerText}`);
-                        resetGame();
-                    } else {
-                        nextPara();
-                    }
-                } else {
-                    nextPara();
-                }
+            if(typed.length === chars.length) {
+                if(mode==='normal') finish(); else loadText();
             }
         });
 
-        function nextPara() {
-            input.value = "";
-            charIndex = 0;
-            renderText();
-        }
-
-        function startCountdown() {
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                statValue.innerText = timeLeft + "s";
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    alert(`Challenge Over! WPM: ${wpmVal.innerText}`);
-                    resetGame();
+        function tick() {
+            if(mode==='normal') timer++; 
+            else { 
+                timer--; 
+                if(mode === 'expert' && timer <= 5 && timer > 0) {
+                    document.body.classList.add('panic-bg');
+                    document.getElementById('game-interface').classList.add('shake');
                 }
-            }, 1000);
+                if(timer<=0) finish(); 
+            }
+            document.getElementById('clock').innerText = timer;
         }
 
-        window.onload = resetGame;
+        function finish() {
+            clearInterval(interval);
+            document.body.classList.remove('panic-bg');
+            document.getElementById('game-interface').classList.remove('shake');
+            document.getElementById('res-wpm').innerText = document.getElementById('live-wpm').innerText;
+            document.getElementById('res-acc').innerText = Math.round(((totalKeys-errors)/totalKeys)*100) + "%";
+            document.getElementById('results-overlay').style.display = 'flex';
+        }
+
+        function showReview() {
+            document.getElementById('review-text').innerHTML = fullHistory.map(i => `<span class="rev-${i.status}">${i.char}</span>`).join('');
+            document.getElementById('review-overlay').style.display = 'flex';
+        }
+        function closeReview() { document.getElementById('review-overlay').style.display = 'none'; }
     </script>
 </body>
 </html>
